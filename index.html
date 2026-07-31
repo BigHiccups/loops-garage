@@ -50,7 +50,6 @@
     <script defer src="/_vercel/insights/script.js"></script>
 
     <!-- 2. GOOGLE ANALYTICS (gtag.js) -->
-    <!-- Substitua 'G-MEASUREMENT_ID' pelo seu ID de Métrica real do Google Analytics (ex: G-X1Y2Z3W4V5) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-MEASUREMENT_ID"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -123,7 +122,6 @@
         <!-- Logo Area with Contrast Control for Dark Theme -->
         <a href="#top" class="flex items-center gap-3 group">
             <div class="h-11 w-auto max-w-[180px] bg-zinc-900/50 hover:bg-zinc-900 rounded-lg border border-zinc-800 transition-colors flex items-center justify-center">
-                <!-- LOGO BRANCA / TRANSPARENTE -->
                 <img src="assets/loops-garage2.jpg" 
                      onerror="this.src='https://placehold.co/180x50/000000/ffffff?text=Loop%27s+Garage'"
                      alt="Loop's Garage Logo" 
@@ -231,7 +229,7 @@
                     Solicitar Orçamento
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                 </button>
-                <a href="#servicos" onclick="trackCtaClick('Ver Serviços Hero', 'Hero Section')" class="w-full sm:w-auto bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 px-8 py-4 rounded-xl font-bold transition-all text-center flex items-center justify-center text-base">
+                <a href="#servicos" onclick="trackCtaClick('Ver Serviços Hero', 'Hero Section')" class="w-full sm:w-auto bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-8800 px-8 py-4 rounded-xl font-bold transition-all text-center flex items-center justify-center text-base">
                     Ver Serviços
                 </a>
             </div>
@@ -1058,7 +1056,7 @@
             <p class="text-xs text-zinc-400 max-w-sm leading-relaxed">
                 Estética automotiva de alto padrão em Indaiatuba e região. Credenciado Soft99. Brilho, proteção e assepsia profunda usando exclusivamente produtos de nível mundial.
             </p>
-            <!-- Instagram Link Footer Atualizado com Rastreamento -->
+            <!-- Instagram Link Footer -->
             <div class="flex items-center gap-4 text-zinc-400 mt-2">
                 <a href="https://www.instagram.com/loops.garage/" 
                    target="_blank" 
@@ -1140,7 +1138,7 @@
     }
 
     // Dynamic WhatsApp integration with built-in Analytics Tracking
-    const WHATSAPP_NUMBER = '5519999093173'; // Substitua pelo número oficial do WhatsApp
+    const WHATSAPP_NUMBER = '5519999093173';
 
     function requestQuote(item = '', type = 'general') {
         // Dispara a captura de evento para Vercel e Google Analytics
@@ -1148,16 +1146,16 @@
 
         let baseMsg = "Olá! Gostaria de solicitar um orçamento com a Loop's Garage.";
         
-        if (item) {
-            if (type === 'moto') {
-                baseMsg = `Olá! Gostaria de solicitar um orçamento para o serviço de *"${item}"* para minha *Moto* na Loop's Garage.`;
-            } else if (type === 'combo') {
-                baseMsg = `Olá! Gostaria de contratar o combo especial *"${item}"* com a Loop's Garage. Pode me passar mais informações?`;
-            } else if (type === 'servico') {
-                baseMsg = `Olá! Tenho interesse no serviço de *"${item}"* para o meu veículo na Loop's Garage.`;
-            } else {
-                baseMsg = `Olá! Gostaria de solicitar um orçamento para *"${item}"* com a Loop's Garage.`;
-            }
+        // Formata a mensagem baseada no tipo de item/serviço clicado
+        if (item && type === 'moto') {
+            baseMsg = `Olá! Gostaria de solicitar um orçamento para o serviço de *"${item}"* para minha *Moto* na Loop's Garage.`;
+        } else if (item && type === 'combo') {
+            baseMsg = `Olá! Gostaria de contratar o combo especial *"${item}"* com a Loop's Garage. Pode me passar mais informações?`;
+        } else if (item && type === 'servico') {
+            baseMsg = `Olá! Tenho interesse no serviço de *"${item}"* para o meu veículo na Loop's Garage.`;
+        } else {
+            // Para CTAs genéricos (Header, Hero, Banner Final CTA, WhatsApp Flutuante, etc.)
+            baseMsg = "Olá! Gostaria de solicitar um orçamento com a Loop's Garage.";
         }
         
         const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(baseMsg)}`;
@@ -1292,31 +1290,7 @@
         resetAutoSlide();
     });
 
-    // Touch Support (Swipe) for Mobile
-    let startX = 0;
-    let endX = 0;
-
-    track.addEventListener('touchstart', (e) => {
-        startX = e.touches[0].clientX;
-    }, {passive: true});
-
-    track.addEventListener('touchmove', (e) => {
-        endX = e.touches[0].clientX;
-    }, {passive: true});
-
-    track.addEventListener('touchend', () => {
-        const diffX = startX - endX;
-        if (Math.abs(diffX) > 50) {
-            if (diffX > 0) {
-                goToSlide(currentIndex + 1);
-            } else {
-                goToSlide(currentIndex - 1);
-            }
-            resetAutoSlide();
-        }
-    });
-
-    // Auto sliding interval
+    // Auto slide timer
     let autoSlideInterval = setInterval(() => {
         goToSlide(currentIndex + 1);
     }, 5000);
@@ -1327,6 +1301,30 @@
             goToSlide(currentIndex + 1);
         }, 5000);
     }
+
+    // Touch swipe support for mobile
+    let startX = 0;
+    let isDragging = false;
+
+    track.addEventListener('touchstart', (e) => {
+        startX = e.touches[0].clientX;
+        isDragging = true;
+    }, { passive: true });
+
+    track.addEventListener('touchend', (e) => {
+        if (!isDragging) return;
+        const endX = e.changedTouches[0].clientX;
+        const diffX = startX - endX;
+        if (Math.abs(diffX) > 50) {
+            if (diffX > 0) {
+                goToSlide(currentIndex + 1);
+            } else {
+                goToSlide(currentIndex - 1);
+            }
+            resetAutoSlide();
+        }
+        isDragging = false;
+    });
 </script>
 </body>
 </html>
